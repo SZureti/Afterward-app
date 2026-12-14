@@ -1,0 +1,28 @@
+# SECRETS ---ignore every file except the template, never commit secrets---
+.env
+.env.*
+!.env.example
+
+# PYTHON
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+backend/staticfiles/
+*.sqlite3
+
+# NODE --- regenerate by npm ---
+node_modules/
+frontend/dist/
+
+# CERTIFICATES ---PRODUCTION ONLY, NEVER COMMIT---
+certbot/
+*.pem
+
+# OS / EDITORS
+.DS_Store
+.vscode/
+.idea/
+
+# CLAUDE CODE
+.claude/settings.local.json
