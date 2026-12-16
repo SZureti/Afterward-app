@@ -10,13 +10,13 @@ _Afterward is not a diagnostic tool._
 
 **Status:** in development. See the [build checklist](Plan/Plan.md) for progress.
 
-## Panned Features
+## Planned Features
 
 - Register, log in and manage your account
 - Create, view, edit, and delete meals, food items and symptoms
 - Search foods with USDA FoodData Central
 - Look up packaged foods by barcode with Open Food Facts
-- Review a timeline and dashboard of your own entires
+- Review a timeline and dashboard of your own entries
 - Export your history as a CSV file
 
 ## Tech Stack
@@ -28,7 +28,7 @@ _Afterward is not a diagnostic tool._
 | Data           | PostgreSQL, Redis                              |
 | Infrastructure | Docker Compose, Nginx, Gunicorn, AWS EC2       |
 
-# Privacy
+## Privacy
 
 - Each user can only see their own records.
 - API keys and other secrets stay in the server, in a `.env` file that is never exposed.
