@@ -1,0 +1,138 @@
+# Backend
+
+## Accounts
+
+- models.py: what a user is
+- serializers.py: what data is accepted and returned
+- views.py: what each request does
+- urls.py: the addresses
+- admin.py and tests.py
+- Migrations and a test run
+
+`ModelSerializer` vs `Serializer`:
+`ModelSerializer` builds its fields from a model.
+`Serializer` is for input that doesn't map to a table, like changing a password.
+
+write_only:
+The password can be set but it's never sent back.
+
+`validate_email` and `validate`:
+DRF runs `validate_<field>` for one field, then `validate` for the whole set.
+
+`create_user`:
+a plain create would store the password unhashed.
+
+`user.set_password(password)` turns the password into a scrambled hash password and the real password is never stored.
+
+`email__iexact=username` means that the email is equal to the username and upper/lower case is ignored (Not case sensitive)
+
+`setdefault` only fills in a missing value.
+
+`createsuperuser` creates an Admin account so the admin site can be used with all permissions.
+
+JWT tokens:
+The **access** token (15 minutes) goes with every
+request to prove who you are.
+
+The **refresh** token (7 days) is only used to get a new access token so you don't have to log in again.
+`RefreshToken.for_user(user)` makes the pair.
+
+Refresh rotation:
+Every time a refresh token is used, you get a new one and the old one stops
+working. If someone steals an old one, it's already useless.
+
+Register view:
+`CreateAPIView` handles a POST that creates something. `AllowAny` lets visitors
+in because they have no account yet. `authentication_classes = []` skips token
+checking. `throttle_scope = "auth"` applies the 20 per minute limit.
+Everything else defaults to `IsAuthenticated` from `settings.py`.
+
+Logout view:
+JWTs can't simply be deleted, so logout blacklists the refresh token. It can no
+longer get new access tokens. The access token still works until it expires
+(15 minutes). The view checks `user_id` so you can only cancel your own token.
+
+Me view:
+`get_object` returns `request.user`, so there is no id in the URL and users
+can only read, edit or delete their own account. Deleting will also delete their
+meals and symptoms (database cascade).
+
+### Admin
+
+The admin site (`/admin/`) lets a superuser look at data.
+
+`UserAdmin` is changed to use email, because Django's version expects a username.
+
+Status codes:
+201 created, 204 success with no body, 400 bad data, 401 not logged in.
+
+| HTTP Status Code | Description                        |
+| ---------------- | ---------------------------------- |
+| **1××**          | **Informational**                  |
+| 100              | Continue                           |
+| 101              | Switching Protocols                |
+| 102              | Processing                         |
+| **2××**          | **Success**                        |
+| 200              | Okay                               |
+| 201              | Created                            |
+| 202              | Accepted                           |
+| 203              | Non-authoritative Information      |
+| 204              | No Content                         |
+| 205              | Reset Content                      |
+| 206              | Partial Content                    |
+| 207              | Multi-Status                       |
+| 208              | Already Reported                   |
+| 226              | IM Used                            |
+| **3××**          | **Redirection**                    |
+| 300              | Multiple Choices                   |
+| 301              | Moved Permanently                  |
+| 302              | Found                              |
+| 303              | See Other                          |
+| 304              | Not Modified                       |
+| 305              | Use Proxy                          |
+| 307              | Temporary Redirect                 |
+| 308              | Permanent Redirect                 |
+| **4××**          | **Client Error**                   |
+| 400              | Bad Request                        |
+| 401              | Unauthorized                       |
+| 402              | Payment Required                   |
+| 403              | Forbidden                          |
+| 404              | Not Found                          |
+| 405              | Method Not Allowed                 |
+| 406              | Not Acceptable                     |
+| 407              | Proxy Authentication Required      |
+| 408              | Request Timeout                    |
+| 409              | Conflict                           |
+| 410              | Gone                               |
+| 411              | Length Required                    |
+| 412              | Precondition Failed                |
+| 413              | Payload Too Large                  |
+| 414              | Request-URI Too Long               |
+| 415              | Unsupported Media Type             |
+| 416              | Requested Range Not Satisfiable    |
+| 417              | Expectation Failed                 |
+| 418              | I’m a teapot                       |
+| 421              | Misdirected Request                |
+| 422              | Unprocessable Entity               |
+| 423              | Locked                             |
+| 424              | Failed Dependency                  |
+| 426              | Upgrade Required                   |
+| 428              | Precondition Required              |
+| 429              | Too Many Requests                  |
+| 431              | Request Header Fields Too Large    |
+| 444              | Connection Closed Without Response |
+| 451              | Unavailable For Legal Reasons      |
+| 499              | Client Closed Request              |
+| **5××**          | **Server Error**                   |
+| 500              | Internal Server Error              |
+| 501              | Not Implemented                    |
+| 502              | Bad Gateway                        |
+| 503              | Service Unavailable                |
+| 504              | Gateway Timeout                    |
+| 505              | HTTP Version Not Supported         |
+| 506              | Variant Also Negotiates            |
+| 507              | Insufficient Storage               |
+| 508              | Loop Detected                      |
+| 510              | Not Extended                       |
+| 511              | Network Authentication Required    |
+| 599              | Network Connect Timeout Error      |

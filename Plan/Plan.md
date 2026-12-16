@@ -172,24 +172,24 @@ I'll update as I build.
 - [x] Plan the app: scope, screens, wireframes and database diagram
 - [x] Set up the project folder, secrets file and .gitignore
 - [x] Set up the Django project and its settings
-- [ ] Connect the URLs and make the first git commit
+- [x] Connect the URLs and make the first git commit
 
 ### Backend API
 
 - [ ] Authentication
-- [ ] Users can register
-- [ ] Users can log in
-- [ ] Users can log out
-- [ ] Users can stay logged in (JWT access and refresh tokens)
-- [ ] Add private notes encryption and the "only your own data" rule
+  - [ ] Users can register
+  - [ ] Users can log in
+  - [ ] Users can log out
+  - [ ] Users can stay logged in (JWT access and refresh tokens)
+  - [ ] Add private notes encryption and the "only your own data" rule
 - [ ] Meals, the foods inside them, and symptoms (CRUD)
-- [ ] Users can see the appropriate data
-- [ ] Users can create data
-- [ ] Users can edit the appropriate data
-- [ ] Users can delete the appropriate data
-- [ ] Enforce authentication and authorization (another user's ID returns 404)
+  - [ ] Users can see the appropriate data
+  - [ ] Users can create data
+  - [ ] Users can edit the appropriate data
+  - [ ] Users can delete the appropriate data
+  - [ ] Enforce authentication and authorization (another user's ID returns 404)
 - [ ] Food lookup from USDA and Open Food Facts
-- [ ] Both third-party APIs are successfully integrated
+  - [ ] Both third-party APIs are successfully integrated
 - [ ] Redis caching
 - [ ] Rate limiting (throttling)
 - [ ] Timeline, dashboard and CSV export

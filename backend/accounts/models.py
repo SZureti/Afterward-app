@@ -7,13 +7,13 @@ from django.contrib.auth.models import AbstractUser, BaseUserManager
 
 # ------ Account Manager: create users ------
 class UserManager(BaseUserManager):
-    """Creates users with an email instead of a username."""
+    """Create users with an email instead of a username."""
 
     # --- Migration files remember this manager despite later changes to the database ---
     use_in_migrations = True
 
     # --- Set User Account Values ---
-    # Shared helper, "internal use only" with hashed password
+    # Shared helper, the underscore means "internal use only", It hashes the password
     # **extra collects any extra keyword arguments into a dictionary.
     def _create_user(self, email, password, **extra):
         if not email:
