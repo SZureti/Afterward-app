@@ -82,14 +82,14 @@ class JournalApiTests(APITestCase):
         self.assertEqual(Meal.objects.count(), 1)
         self.assertEqual(Symptom.objects.count(), 1)
 
-    # Another user cannot list or add foods on your meal -> 404
+    # Another user cannot list or add foods on the owner's meal -> 404
     def test_other_user_cannot_add_food(self):
         self.client.force_authenticate(self.other)
         self.assertEqual(self.client.get(self.items_url).status_code, 404)
         res = self.client.post(self.items_url, {"food_name": "Egg"}, format="json")
         self.assertEqual(res.status_code, 404)
 
-    # Your food can't be reached through your own meal URL -> 404
+    # A user can't reach a food item on another user's meal through their own meal URL -> 404
     def test_other_user_cannot_borrow_item_id(self):
         self.client.force_authenticate(self.other)
         mine = self.client.post(

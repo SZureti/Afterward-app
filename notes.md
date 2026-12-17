@@ -76,79 +76,6 @@ The admin site (`/admin/`) lets a superuser look at data.
 Status codes:
 201 created, 204 success with no body, 400 bad data, 401 not logged in.
 
-| HTTP Status Code | Description                        |
-| ---------------- | ---------------------------------- |
-| **1××**          | **Informational**                  |
-| 100              | Continue                           |
-| 101              | Switching Protocols                |
-| 102              | Processing                         |
-| **2××**          | **Success**                        |
-| 200              | Okay                               |
-| 201              | Created                            |
-| 202              | Accepted                           |
-| 203              | Non-authoritative Information      |
-| 204              | No Content                         |
-| 205              | Reset Content                      |
-| 206              | Partial Content                    |
-| 207              | Multi-Status                       |
-| 208              | Already Reported                   |
-| 226              | IM Used                            |
-| **3××**          | **Redirection**                    |
-| 300              | Multiple Choices                   |
-| 301              | Moved Permanently                  |
-| 302              | Found                              |
-| 303              | See Other                          |
-| 304              | Not Modified                       |
-| 305              | Use Proxy                          |
-| 307              | Temporary Redirect                 |
-| 308              | Permanent Redirect                 |
-| **4××**          | **Client Error**                   |
-| 400              | Bad Request                        |
-| 401              | Unauthorized                       |
-| 402              | Payment Required                   |
-| 403              | Forbidden                          |
-| 404              | Not Found                          |
-| 405              | Method Not Allowed                 |
-| 406              | Not Acceptable                     |
-| 407              | Proxy Authentication Required      |
-| 408              | Request Timeout                    |
-| 409              | Conflict                           |
-| 410              | Gone                               |
-| 411              | Length Required                    |
-| 412              | Precondition Failed                |
-| 413              | Payload Too Large                  |
-| 414              | Request-URI Too Long               |
-| 415              | Unsupported Media Type             |
-| 416              | Requested Range Not Satisfiable    |
-| 417              | Expectation Failed                 |
-| 418              | I’m a teapot                       |
-| 421              | Misdirected Request                |
-| 422              | Unprocessable Entity               |
-| 423              | Locked                             |
-| 424              | Failed Dependency                  |
-| 426              | Upgrade Required                   |
-| 428              | Precondition Required              |
-| 429              | Too Many Requests                  |
-| 431              | Request Header Fields Too Large    |
-| 444              | Connection Closed Without Response |
-| 451              | Unavailable For Legal Reasons      |
-| 499              | Client Closed Request              |
-| **5××**          | **Server Error**                   |
-| 500              | Internal Server Error              |
-| 501              | Not Implemented                    |
-| 502              | Bad Gateway                        |
-| 503              | Service Unavailable                |
-| 504              | Gateway Timeout                    |
-| 505              | HTTP Version Not Supported         |
-| 506              | Variant Also Negotiates            |
-| 507              | Insufficient Storage               |
-| 508              | Loop Detected                      |
-| 510              | Not Extended                       |
-| 511              | Network Authentication Required    |
-| 599              | Network Connect Timeout Error      |
-
----
-
 ## Journal
 
 Three models:
@@ -178,3 +105,114 @@ can't be read.
 Every view filters by `request.user`, so another user's entry is never found and
 returns 404. Foods are reached only through a meal you own. The owner is set by
 the server (`perform_create`), never taken from the request.
+
+## Food lookup
+
+Two outside APIs. React asks Django, and Django calls them with `requests`.
+
+- `GET /api/foods/?q=rice`: search USDA by name (needs a key)
+- `GET /api/products/<barcode>/`: look up a barcode on Open Food Facts (no key)
+
+`services.py` calls the APIs. `views.py` checks the input and picks the status
+code.
+
+The USDA key stays in `.env` on the server. It's sent in a header, so it never
+appears in a URL or in the browser.
+
+### Redis caching
+
+Results are saved in Redis, so the same search doesn't call the API twice:
+searches for 1 day, products for 7 days and unknown barcodes for 1 hour.
+
+### Rate limiting
+
+`throttle_scope` limits how often one person can ask: 20 per minute for login and
+register, 60 per minute for food lookup. Going over returns 429. I might add a loading bar to the frontend later.
+
+### Status codes
+
+400 bad input, 404 unknown barcode, 502 the outside API isn't working. Food can always be entered manually.
+
+### Allergens
+
+USDA's search sends no allergens. An empty list means unknown, not "none".
+I might add a check allergens button to the frontend, which looks up the result's barcode on Open Food Facts.
+
+### Faked requests in tests
+
+`@patch` swaps `requests.get` for a fake, so tests need no internet or real key.
+
+## HTTP Status Codes Chart
+
+| Status Code | Description                        |
+| ----------- | ---------------------------------- |
+| **1××**     | **Informational**                  |
+| 100         | Continue                           |
+| 101         | Switching Protocols                |
+| 102         | Processing                         |
+| **2××**     | **Success**                        |
+| 200         | Okay                               |
+| 201         | Created                            |
+| 202         | Accepted                           |
+| 203         | Non-authoritative Information      |
+| 204         | No Content                         |
+| 205         | Reset Content                      |
+| 206         | Partial Content                    |
+| 207         | Multi-Status                       |
+| 208         | Already Reported                   |
+| 226         | IM Used                            |
+| **3××**     | **Redirection**                    |
+| 300         | Multiple Choices                   |
+| 301         | Moved Permanently                  |
+| 302         | Found                              |
+| 303         | See Other                          |
+| 304         | Not Modified                       |
+| 305         | Use Proxy                          |
+| 307         | Temporary Redirect                 |
+| 308         | Permanent Redirect                 |
+| **4××**     | **Client Error**                   |
+| 400         | Bad Request                        |
+| 401         | Unauthorized                       |
+| 402         | Payment Required                   |
+| 403         | Forbidden                          |
+| 404         | Not Found                          |
+| 405         | Method Not Allowed                 |
+| 406         | Not Acceptable                     |
+| 407         | Proxy Authentication Required      |
+| 408         | Request Timeout                    |
+| 409         | Conflict                           |
+| 410         | Gone                               |
+| 411         | Length Required                    |
+| 412         | Precondition Failed                |
+| 413         | Payload Too Large                  |
+| 414         | Request-URI Too Long               |
+| 415         | Unsupported Media Type             |
+| 416         | Requested Range Not Satisfiable    |
+| 417         | Expectation Failed                 |
+| 418         | I’m a teapot                       |
+| 421         | Misdirected Request                |
+| 422         | Unprocessable Entity               |
+| 423         | Locked                             |
+| 424         | Failed Dependency                  |
+| 426         | Upgrade Required                   |
+| 428         | Precondition Required              |
+| 429         | Too Many Requests                  |
+| 431         | Request Header Fields Too Large    |
+| 444         | Connection Closed Without Response |
+| 451         | Unavailable For Legal Reasons      |
+| 499         | Client Closed Request              |
+| **5××**     | **Server Error**                   |
+| 500         | Internal Server Error              |
+| 501         | Not Implemented                    |
+| 502         | Bad Gateway                        |
+| 503         | Service Unavailable                |
+| 504         | Gateway Timeout                    |
+| 505         | HTTP Version Not Supported         |
+| 506         | Variant Also Negotiates            |
+| 507         | Insufficient Storage               |
+| 508         | Loop Detected                      |
+| 510         | Not Extended                       |
+| 511         | Network Authentication Required    |
+| 599         | Network Connect Timeout Error      |
+
+---
