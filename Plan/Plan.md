@@ -177,10 +177,10 @@ I'll update as I build.
 ### Backend API
 
 - [ ] Authentication
-  - [ ] Users can register
-  - [ ] Users can log in
-  - [ ] Users can log out
-  - [ ] Users can stay logged in (JWT access and refresh tokens)
+  - [x] Users can register
+  - [x] Users can log in
+  - [x] Users can log out
+  - [x] Users can stay logged in (JWT access and refresh tokens)
   - [ ] Add private notes encryption and the "only your own data" rule
 - [ ] Meals, the foods inside them, and symptoms (CRUD)
   - [ ] Users can see the appropriate data
