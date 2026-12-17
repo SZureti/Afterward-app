@@ -26,3 +26,7 @@ certbot/
 
 # CLAUDE CODE
 .claude/settings.local.json
+
+# POSTMAN
+.postman/
+postman/
