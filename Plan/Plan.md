@@ -176,25 +176,25 @@ I'll update as I build.
 
 ### Backend API
 
-- [ ] Authentication
-  - [ ] Users can register
-  - [ ] Users can log in
-  - [ ] Users can log out
-  - [ ] Users can stay logged in (JWT access and refresh tokens)
-  - [ ] Add private notes encryption and the "only your own data" rule
-- [ ] Meals, the foods inside them, and symptoms (CRUD)
-  - [ ] Users can see the appropriate data
-  - [ ] Users can create data
-  - [ ] Users can edit the appropriate data
-  - [ ] Users can delete the appropriate data
-  - [ ] Enforce authentication and authorization (another user's ID returns 404)
+- [x] Authentication
+  - [x] Users can register
+  - [x] Users can log in
+  - [x] Users can log out
+  - [x] Users can stay logged in (JWT access and refresh tokens)
+  - [x] Add private notes encryption and the "only your own data" rule
+- [x] Meals, the foods inside them, and symptoms (CRUD)
+  - [x] Users can see the appropriate data
+  - [x] Users can create data
+  - [x] Users can edit the appropriate data
+  - [x] Users can delete the appropriate data
+  - [x] Enforce authentication and authorization (another user's ID returns 404)
 - [ ] Food lookup from USDA and Open Food Facts
   - [ ] Both third-party APIs are successfully integrated
 - [ ] Redis caching
 - [ ] Rate limiting (throttling)
 - [ ] Timeline, dashboard and CSV export
 - [ ] Test every endpoint with Postman
-- [ ] Unit tests with DRF tests (including that one user can't see another's data)
+- [x] Unit tests with DRF tests (including that one user can't see another's data)
 
 ### Infrastructure
 

@@ -1,5 +1,15 @@
 # Backend
 
+## Docker
+
+`docker-compose.yml` starts three services: `db` (PostgreSQL), `redis` and
+`backend` (Django on Gunicorn). `docker compose up --build` starts them all.
+
+`name: afterward-web` keeps this project's data apart from other projects.
+
+The backend waits until the database and Redis are healthy, then runs
+migrations and starts.
+
 ## Accounts
 
 - models.py: what a user is
@@ -136,3 +146,35 @@ Status codes:
 | 510              | Not Extended                       |
 | 511              | Network Authentication Required    |
 | 599              | Network Connect Timeout Error      |
+
+---
+
+## Journal
+
+Three models:
+
+- `Meal`: belongs to a user
+- `MealItem`: one food inside a meal
+- `Symptom`: belongs to a user, with severity 1 to 5
+
+There is no link between a symptom and a meal. This is the safeguard so the app never claims a food caused a symptom.
+
+`on_delete=models.CASCADE`: deleting a meal deletes its foods. Deleting a user
+deletes their whole journal.
+
+### Encrypted notes
+
+Notes on meals and symptoms are encrypted before they're saved and decrypted
+when they're read (`shared/fields.py`). The database only holds scrambled text.
+
+The key is `FIELD_ENCRYPTION_KEYS` in `.env`. If the key is lost, the old notes
+can't be read.
+
+`full_clean()` runs a model's validators, such as the 1 to 5 limit. A plain
+`save()` doesn't run them.
+
+### Only your own data
+
+Every view filters by `request.user`, so another user's entry is never found and
+returns 404. Foods are reached only through a meal you own. The owner is set by
+the server (`perform_create`), never taken from the request.
