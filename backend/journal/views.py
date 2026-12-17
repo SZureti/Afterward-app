@@ -7,7 +7,7 @@ from .models import Meal, MealItem, Symptom
 from .serializers import MealItemSerializer, MealSerializer, SymptomSerializer
 
 
-# ------ Only your own data ------
+# ------ Only the user's own data ------
 class OwnMeals:
     """Another user's meal isn't in this list, so asking for it returns 404."""
 
@@ -18,7 +18,7 @@ class OwnMeals:
 
 
 class OwnMealItems:
-    """Foods are reached only through a meal you own."""
+    """Foods are reached only through a meal the user owns."""
 
     serializer_class = MealItemSerializer
 
