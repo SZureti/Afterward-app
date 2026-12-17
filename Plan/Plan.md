@@ -188,12 +188,12 @@ I'll update as I build.
   - [x] Users can edit the appropriate data
   - [x] Users can delete the appropriate data
   - [x] Enforce authentication and authorization (another user's ID returns 404)
-- [ ] Food lookup from USDA and Open Food Facts
-  - [ ] Both third-party APIs are successfully integrated
-- [ ] Redis caching
-- [ ] Rate limiting (throttling)
+- [x] Food lookup from USDA and Open Food Facts
+  - [x] Both third-party APIs are successfully integrated
+- [x] Redis caching
+- [x] Rate limiting (throttling)
 - [ ] Timeline, dashboard and CSV export
-- [ ] Test every endpoint with Postman
+- [x] Test every endpoint with Postman
 - [x] Unit tests with DRF tests (including that one user can't see another's data)
 
 ### Infrastructure
