@@ -62,6 +62,8 @@ Show the saved name/time/notes, item list with brand/source/portion where known,
 
 List entries by time with type and severity label. Form takes symptom type, custom description for Other, severity, start time, optional duration and notes. Offer neutral hints (“How did you feel afterwards?”) and never call a food a trigger. Editing preloads data; deletion confirms what will be removed. NLM suggestions, if added later, can supplement but never replace the local type/custom entry.
 
+Severity is chosen with five radio buttons in a row, numbered 1 to 5, with the number above each circle. Label the ends Mild and Severe. No option is selected until the user picks one.
+
 ### Account
 
 Profile name/email update, password change, CSV export and logout live in distinct sections. Put irreversible Delete account in a visually separate danger section. The confirmation requires typing the account email and explains that journal entries will be permanently removed. Export is private and should not imply automatic sharing with a provider.

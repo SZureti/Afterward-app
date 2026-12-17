@@ -172,3 +172,9 @@ can't be read.
 
 `full_clean()` runs a model's validators, such as the 1 to 5 limit. A plain
 `save()` doesn't run them.
+
+### Only your own data
+
+Every view filters by `request.user`, so another user's entry is never found and
+returns 404. Foods are reached only through a meal you own. The owner is set by
+the server (`perform_create`), never taken from the request.
