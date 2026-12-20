@@ -57,7 +57,7 @@ class LogoutView(APIView):
         serializer.is_valid(raise_exception=True)
         try:
             token = RefreshToken(serializer.validated_data["refresh"])
-            # You may only cancel your own token
+            # A user can only cancel their own token
             if str(token.get("user_id")) != str(request.user.pk):
                 return Response(
                     {"detail": "Token does not belong to this user."},

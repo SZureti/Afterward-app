@@ -1,0 +1,34 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/inter";
+
+:root {
+  --bg: #f2ece3;
+  --surface: #fffdfa;
+  --ink: #1b241f;
+  --accent: #1f4034;
+}
+
+/* Let Tailwind classes use the colors */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-accent: var(--accent);
+  --color-ink: var(--ink);
+  --font-display: "Fraunces Variable", serif;
+  --font-sans: "Inter Variable", sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Dark grainy green for the home page */
+.bg-forest {
+  background: url("./assets/backgrounds/greenBackground.jpg") center / cover;
+}
+
+/* Light grainy paper for the signed-in pages */
+.bg-paper {
+  background: url("./assets/backgrounds/lightBackground.jpg") center / cover;
+}
