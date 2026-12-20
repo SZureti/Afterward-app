@@ -42,13 +42,13 @@ a plain create would store the password unhashed.
 
 JWT tokens:
 The **access** token (15 minutes) goes with every
-request to prove who you are.
+request to identify the user.
 
-The **refresh** token (7 days) is only used to get a new access token so you don't have to log in again.
+The **refresh** token (7 days) is only used to get a new access token so the user stays logged in.
 `RefreshToken.for_user(user)` makes the pair.
 
 Refresh rotation:
-Every time a refresh token is used, you get a new one and the old one stops
+Every time a refresh token is used, a new one is issued and the old one stops
 working. If someone steals an old one, it's already useless.
 
 Register view:
@@ -60,7 +60,7 @@ Everything else defaults to `IsAuthenticated` from `settings.py`.
 Logout view:
 JWTs can't simply be deleted, so logout blacklists the refresh token. It can no
 longer get new access tokens. The access token still works until it expires
-(15 minutes). The view checks `user_id` so you can only cancel your own token.
+(15 minutes). The view checks `user_id` so users can only cancel their own token.
 
 Me view:
 `get_object` returns `request.user`, so there is no id in the URL and users
@@ -100,11 +100,10 @@ can't be read.
 `full_clean()` runs a model's validators, such as the 1 to 5 limit. A plain
 `save()` doesn't run them.
 
-### Only your own data
+### Access only to the owner's data
 
 Every view filters by `request.user`, so another user's entry is never found and
-returns 404. Foods are reached only through a meal you own. The owner is set by
-the server (`perform_create`), never taken from the request.
+returns 404. Foods are reached only through a meal the user owns. The owner is set by the server (`perform_create`), never taken from the request.
 
 ## Food lookup
 
@@ -142,7 +141,9 @@ I might add a check allergens button to the frontend, which looks up the result'
 
 `@patch` swaps `requests.get` for a fake, so tests need no internet or real key.
 
-## HTTP Status Codes Chart
+---
+
+### HTTP Status Codes Chart
 
 | Status Code | Description                        |
 | ----------- | ---------------------------------- |
@@ -216,3 +217,34 @@ I might add a check allergens button to the frontend, which looks up the result'
 | 599         | Network Connect Timeout Error      |
 
 ---
+
+## Frontend
+
+React (Vite) with Tailwind for styling, axios for requests and React Router
+for pages.
+
+- `/api` requests go through Vite's proxy to Django, so the browser only talks
+  to one address.
+- `api.js`: adds the access token and handles expiry.
+- Tokens are kept in `localStorage`.
+
+### Login and tokens
+
+After login or register the two tokens are saved. When the access token
+expires, the server answers 401, `api.js` uses the refresh token to get new
+tokens, and then repeats the request. If the refresh token no longer works, the
+user goes to the login page.
+
+Each refresh token works only once, so simultaneous refreshes share one request.
+
+### Pages
+
+- Visitors: `/`, `/login`, `/register`
+- Logged in: `/dashboard`
+- A logged-in user who opens `/login` is sent to the dashboard, and a visitor
+  who opens `/dashboard` is sent to login.
+
+### Forms
+
+Every form retains what was typed when the server request fails, and displays the server's
+error message. The button is disabled while saving.

@@ -204,7 +204,7 @@ I'll update as I build.
 ### Frontend
 
 - [ ] Integrate the React frontend with the API
-- [ ] Sign up, log in, log out, stay logged in
+- [x] Sign up, log in, log out, stay logged in
 - [ ] Meals, symptoms, timeline, dashboard and account pages
 - [ ] End-to-end tests with Cypress
 - [ ] Continuous integration pipeline (runs the tests automatically)
