@@ -89,4 +89,18 @@ export function errorMessage(error) {
   return "Something went wrong. Please try again.";
 }
 
+// The API loads 20 at a time. Keep asking until next is empty
+export async function fetchAll(url) {
+  const all = [];
+  let page = 1;
+  let more = true;
+  while (more) {
+    const res = await api.get(url, { params: { page } });
+    all.push(...res.data.results);
+    more = Boolean(res.data.next);
+    page += 1;
+  }
+  return all;
+}
+
 export default api;
