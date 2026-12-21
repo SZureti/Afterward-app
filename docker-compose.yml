@@ -28,12 +28,14 @@ services:
   # Django served by Gunicorn
   backend:
     build: ./backend
-    # Apply migrations, then start. --reload restarts when code changes
-    command: sh -c "python manage.py migrate && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --reload"
+    # Apply migrations, gather static files, then start. --reload restarts when code changes
+    command: sh -c "python manage.py migrate && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --reload"
     env_file: .env
-    # Code is shared with the container (for development only)
     volumes:
+      # Code is shared with the container (for development only)
       - ./backend:/app
+      # Static files that Nginx will serve
+      - static_files:/app/staticfiles
     ports:
       - "8000:8000"
     # Wait until the database and Redis are ready
@@ -43,5 +45,17 @@ services:
       redis:
         condition: service_healthy
 
+  # Nginx serves the React build and passes /api/ on to Django
+  nginx:
+    build: ./frontend
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - static_files:/var/www/static:ro
+    depends_on:
+      - backend
+
 volumes:
   postgres_data:
+  static_files:
