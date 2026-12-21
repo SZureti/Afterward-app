@@ -1,0 +1,66 @@
+name: afterward-prod
+services:
+  # PostgreSQL database
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # Keeps the data when containers stop
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Cache and rate-limit counters
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Django served by Gunicorn. No code sharing, no reload, no public port
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    command: sh -c "python manage.py migrate && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:8000 --workers 3"
+    env_file: .env
+    volumes:
+      # Static files that Nginx will serve
+      - static_files:/app/staticfiles
+    # Wait until the database and Redis are ready
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # Nginx is the only service open to the internet. It handles HTTPS
+  nginx:
+    build: ./frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      # Nginx fills in ${DOMAIN} and uses this file as its settings
+      - ./nginx/production.conf.template:/etc/nginx/templates/default.conf.template:ro
+      # The Let's Encrypt certificate from Certbot
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+      - static_files:/var/www/static:ro
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  static_files:
