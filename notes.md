@@ -139,7 +139,14 @@ I might add a check allergens button to the frontend, which looks up the result'
 
 ### Faked requests in tests
 
-`@patch` swaps `requests.get` for a fake, so tests need no internet or real key.
+Tests do not call the real USDA or Open Food Facts servers. That would need
+internet and a real key, and a test could fail just because an outside
+service is down. `@patch` temporarily replaces `requests.get` with a mock (a
+stand-in function) that returns data the test chose. The mock also records
+how it was called, so a test can check that the key went in the header and
+never in the URL.
+
+USDA search is currently returning errors. I may need to change to another API if it isn't resolved by Tuesday. I may go with Calorie Ninjas or Fat Secret.
 
 ---
 
@@ -248,3 +255,67 @@ Each refresh token works only once, so simultaneous refreshes share one request.
 
 Every form retains what was typed when the server request fails, and displays the server's
 error message. The button is disabled while saving.
+
+### Dates and times
+
+The server stores times in UTC. A `datetime-local` input shows the browser's
+calendar and time picker, and only accepts local time written as
+`2026-12-20T18:30`, with no time zone.
+
+- `toLocalInput` (server to picker) shifts the date by the time zone offset so
+  its UTC printout reads as local time, then keeps the first 16 characters.
+- Saving (picker to server): `new Date("2026-12-20T18:30")` is read as local
+  time, and `.toISOString()` converts it to UTC.
+- `formatTime` shows stored times in the user's own time zone. The time uses
+  `short` (12:33 PM) because seconds are unnecessary in a journal.
+
+### Symptoms
+
+- `SymptomForm` is one page for both creating new symptoms and editing a saved one.
+  /symptoms/new has no id. /symptoms/<id> does, so it edits that symptom.
+- `SymptomFields`: adds the input fields and is used by both the new and the edit symptom form.
+- `EntryList` shows meals and symptoms in the same shape so the timeline can mix
+  them.
+- `fetchAll` collects every page of a list, because the API sends 20 at a
+  time.
+
+## Frontend App Flow:
+
+- `api.js`: the only file that talks to the server. It makes the axios
+  connection (every address starts with `/api`), adds the access token to each
+  request, and renews it when it expires.
+  - `logout`: renews the access token if it has expired, asks the server to cancel the refresh token, then clears the tokens from the browser.
+  - `errorMessage`: turns a server error into a readable sentence
+  - `fetchAll`: the server sends lists 20 at a time, so this keeps asking for
+    pages until there are none left
+- `App.jsx`: the map of the site. It says which address shows which page.
+  - `Private` sends visitors to the login page
+  - `Guest` sends logged-in users to the dashboard, and any unknown address goes home.
+- `format.js`: Format the data for the screen.
+  - `SYMPTOM_TYPES` is the dropdown list and matches the backend choices.
+  - `symptomName` gives the readable name
+  - `formatTime` shows a stored time in the user's own time zone
+  - `toLocalInput` prepares a time for the date picker.
+  - `mealEntry` and `symptomEntry` put meals and symptoms into the same
+    shape (id, link, kind, title, detail, time) so one list can show both.
+- `EntryList.jsx`: draws a list of entries as clickable cards.
+  - `null` means still loading, and an empty list shows a message instead.
+- `Symptoms.jsx`: the symptoms list page. When it opens it loads every
+  symptom, converts each with `symptomEntry` and hands them to `EntryList`.
+  It also adds the "Log symptom" button.
+- `SymptomFields.jsx`: only the input fields for a symptom:
+  - the dropdown,
+  - "Describe it" box,
+  - severity buttons,
+  - date picker,
+  - duration,
+  - notes.
+    - No saving. The page gives it the current values (`form`) and
+      a function to call on every change (`onChange`), so the new and edit forms
+      use the same fields.
+- `SymptomForm.jsx`: logs a new symptom or edits a saved one.
+  - `/symptoms/new` is a new symptom, and an address that ends in a symptom's id
+    edits that one. It keeps the typed values in `form`, loads the saved symptom
+    when editing, and saves with POST (new) or PATCH (edit). The Delete button
+    only appears when editing.
+- `AppHeader.jsx`: the menu shown on signed-in pages, and the log out button.

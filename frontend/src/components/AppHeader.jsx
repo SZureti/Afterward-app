@@ -3,7 +3,13 @@ import { logout } from "../api";
 import Logo from "./Logo";
 
 // Links for signed-in pages
-const links = [{ to: "/dashboard", label: "Dashboard" }];
+const links = [
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/timeline", label: "Timeline" },
+  { to: "/meals", label: "Meals" },
+  { to: "/symptoms", label: "Symptoms" },
+  { to: "/account", label: "Account" },
+];
 
 export default function AppHeader() {
   const navigate = useNavigate();
