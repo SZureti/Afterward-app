@@ -32,3 +32,24 @@ body {
 .bg-paper {
   background: url("./assets/backgrounds/lightBackground.jpg") center / cover;
 }
+
+/* A white panel */
+.card {
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.1);
+}
+
+/* Match the inputs made by TextInput */
+.input {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  border: 1px solid;
+  border-radius: 0.25rem;
+  background: var(--surface);
+  padding: 0.5rem;
+  font-weight: normal;
+}
