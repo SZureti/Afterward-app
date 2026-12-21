@@ -122,6 +122,9 @@ REST_FRAMEWORK = {
         "food_lookup": env("FOOD_LOOKUP_RATE", default="60/min"),
         "auth": env("AUTH_RATE", default="20/min"),
     },
+    # Nginx sits in front of Django. Read the visitor's address from the header it adds
+    # without it all visitors would share one rate limit counter and after a few logins everyone would be blocked
+    "NUM_PROXIES": 1,
 }
 
 SIMPLE_JWT = {
