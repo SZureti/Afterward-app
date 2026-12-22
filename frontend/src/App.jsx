@@ -4,6 +4,9 @@ import Layout from "./components/Layout";
 import Dashboard from "./pages/Dashboard";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import MealDetail from "./pages/MealDetail";
+import MealNew from "./pages/MealNew";
+import Meals from "./pages/Meals";
 import Register from "./pages/Register";
 import SymptomForm from "./pages/SymptomForm";
 import Symptoms from "./pages/Symptoms";
@@ -29,6 +32,9 @@ export default function App() {
       <Route element={<Private />}>
         <Route element={<Layout />}>
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/meals" element={<Meals />} />
+          <Route path="/meals/new" element={<MealNew />} />
+          <Route path="/meals/:id" element={<MealDetail />} />
           <Route path="/symptoms" element={<Symptoms />} />
           <Route path="/symptoms/new" element={<SymptomForm key="new" />} />
           <Route path="/symptoms/:id" element={<SymptomForm />} />
