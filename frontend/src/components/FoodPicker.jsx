@@ -11,6 +11,7 @@ export default function FoodPicker({ onSave }) {
   const [draft, setDraft] = useState(null);
   const [message, setMessage] = useState("");
 
+  // Search USDA by name
   async function search(event) {
     event.preventDefault();
     setMessage("Searching…");
@@ -24,6 +25,7 @@ export default function FoodPicker({ onSave }) {
     }
   }
 
+  // Look up one product by barcode
   async function lookUp(event) {
     event.preventDefault();
     setMessage("Searching…");
@@ -45,6 +47,7 @@ export default function FoodPicker({ onSave }) {
     setBarcode("");
   }
 
+  // Food is chosen or being typed, so show the form instead of the search
   if (draft) {
     return (
       <ItemForm item={draft} onSave={save} onCancel={() => setDraft(null)} />

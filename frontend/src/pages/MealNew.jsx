@@ -6,6 +6,7 @@ import MealFields from "../components/MealFields";
 import { toLocalInput } from "../format";
 
 export default function MealNew() {
+  // Starting values for the new meal. The time starts at current local time.
   const [form, setForm] = useState({
     name: "",
     eaten_at: toLocalInput(),
@@ -24,6 +25,7 @@ export default function MealNew() {
     setError("");
     setSaving(true);
     try {
+      // The picker gives local time, so convert to UTC for the server
       const res = await api.post("/meals/", {
         ...form,
         eaten_at: new Date(form.eaten_at).toISOString(),

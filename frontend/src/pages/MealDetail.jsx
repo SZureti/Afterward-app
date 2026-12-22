@@ -8,6 +8,7 @@ import MealFields from "../components/MealFields";
 import { formatTime, toLocalInput } from "../format";
 
 export default function MealDetail() {
+  // The meal's id comes from the address (/meals/<id>)
   const { id } = useParams();
   const navigate = useNavigate();
   const [meal, setMeal] = useState(null);
@@ -16,6 +17,7 @@ export default function MealDetail() {
   const [editingItem, setEditingItem] = useState(null);
   const [error, setError] = useState("");
 
+  // Fetch the meal and its foods
   const load = useCallback(async () => {
     const res = await api.get(`/meals/${id}/`);
     setMeal(res.data);
@@ -25,6 +27,7 @@ export default function MealDetail() {
     load().catch(() => setError("That meal couldn't be found."));
   }, [load]);
 
+  // Copy the saved meal into the form so it can be edited
   function startEdit() {
     setForm({
       name: meal.name,
@@ -52,6 +55,7 @@ export default function MealDetail() {
     }
   }
 
+  // Confirm deletion first, naming the meal and how many foods go with it
   async function deleteMeal() {
     const question = `Delete "${meal.name}" and its ${meal.items.length} food(s)?`;
     if (!window.confirm(question)) return;
@@ -63,6 +67,7 @@ export default function MealDetail() {
     }
   }
 
+  // Foods are saved to the server, then the meal is loaded again
   async function addItem(item) {
     await api.post(`/meals/${id}/items/`, item);
     await load();
@@ -84,6 +89,7 @@ export default function MealDetail() {
     }
   }
 
+  // Nothing to show until the meal has loaded
   if (!meal) {
     return error ? (
       <p role="alert">
@@ -127,6 +133,7 @@ export default function MealDetail() {
       )}
 
       <h2 className="font-display text-xl font-semibold">Foods</h2>
+      {/* Each food is either shown or, while being edited, an edit form */}
       {meal.items.map((item) =>
         item.id === editingItem ? (
           <ItemForm
