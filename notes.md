@@ -146,8 +146,6 @@ stand-in function) that returns data the test chose. The mock also records
 how it was called, so a test can check that the key went in the header and
 never in the URL.
 
-USDA search is currently returning errors. I may need to change to another API if it isn't resolved by Tuesday. I may go with Calorie Ninjas or Fat Secret.
-
 ---
 
 ### HTTP Status Codes Chart
@@ -319,3 +317,39 @@ calendar and time picker, and only accepts local time written as
     when editing, and saves with POST (new) or PATCH (edit). The Delete button
     only appears when editing.
 - `AppHeader.jsx`: the menu shown on signed-in pages, and the log out button.
+
+## Deployment
+
+The site runs on one EC2 server with Docker Compose. Nginx is the only service
+open to the internet.
+
+- `frontend/Dockerfile` builds the React app in one stage, then copies the
+  finished files into an Nginx image in a second stage. The Node tools are not
+  in the final image.
+- `nginx/default.conf` (local) and `nginx/production.conf.template` (server)
+  tell Nginx what to do with each address.
+  - `/api/` and `/admin/` go to Django.
+  - `/static/` is Django's own files, such as the admin styling.
+  - `/assets/` are the built React files, which browsers can keep for a year because their names
+    change when the content changes. Any other address returns `index.html`, so React Router can show the page.
+- The production file redirects port 80 to HTTPS and uses the Let's Encrypt
+  certificate.
+  - `${DOMAIN}` is filled in from `.env` when the container starts.
+- `docker-compose.yml` is for local use: code is shared with the container and
+  Gunicorn reloads on changes.
+- `docker-compose.prod.yml` is for the server: no shared code, no reload, three Gunicorn workers, restart after a crash or
+  reboot, and only Nginx has public ports.
+- The backend runs `collectstatic` at start. It copies Django's static files
+  into a shared volume that Nginx reads.
+- `NUM_PROXIES = 1` makes Django's rate limiting read the visitor's address from
+  the header Nginx adds. Without it every visitor would look like Nginx.
+- Security headers: HSTS (the browser only uses HTTPS), `nosniff`, no framing,
+  and a Content Security Policy that only allows files from the site itself.
+- Secrets are only in the server's `.env` file, which is not in git.
+- Certbot is installed on the server with snap and saves certificates in
+  `/etc/letsencrypt`, which is mounted into the Nginx container read-only.
+  Certificates last 90 days. Certbot's own timer renews them. A "before" script
+  stops Nginx and an "after" script starts it again, because the standalone
+  method needs port 80.
+- `server_tokens off` is added to `production.conf.template` to hide the Nginx version number. It's not required but it's added security so that hackers can't identify the version and search for known security flaws for that exact version
+- The production file redirects `www.getafterward.xyz` to the main address, so only one address serves the site.
