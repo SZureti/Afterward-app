@@ -30,3 +30,6 @@ certbot/
 # POSTMAN
 .postman/
 postman/
+
+# OBSIDIAN
+.obsidian
