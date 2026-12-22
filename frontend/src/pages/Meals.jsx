@@ -4,10 +4,12 @@ import Button from "../components/Button";
 import EntryList from "../components/EntryList";
 import { mealEntry } from "../format";
 
+// List of every meal, newest first
 export default function Meals() {
   const [entries, setEntries] = useState(null);
   const [error, setError] = useState("");
 
+  // Load all meals once when the page opens
   useEffect(() => {
     fetchAll("/meals/")
       .then((meals) => setEntries(meals.map(mealEntry)))
@@ -20,6 +22,7 @@ export default function Meals() {
         <h1 className="font-display text-3xl font-semibold">Meals</h1>
         <Button to="/meals/new">+ Log meal</Button>
       </div>
+      {/* Show the error if loading failed, otherwise the list */}
       {error ? (
         <p role="alert">{error}</p>
       ) : (

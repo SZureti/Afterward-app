@@ -38,7 +38,7 @@ export default function ItemForm({ item, onSave, onCancel }) {
   function handleChange(event) {
     setForm({ ...form, [event.target.name]: event.target.value });
   }
-
+  // Ask Open Food Facts again for the allergens of this barcode
   async function checkAllergens() {
     setMessage("Checking…");
     try {
@@ -48,7 +48,9 @@ export default function ItemForm({ item, onSave, onCancel }) {
         setForm({ ...form, allergens: found.join(", ") });
         setMessage("Listed by Open Food Facts. Check the package too.");
       } else {
-        setMessage("None listed. That does not mean there are none.");
+        setMessage(
+          "None listed at this time. But of course, that does not mean there are none.",
+        );
       }
     } catch (err) {
       setMessage(err.response?.data?.detail || errorMessage(err));
@@ -108,6 +110,7 @@ export default function ItemForm({ item, onSave, onCancel }) {
         onChange={handleChange}
         placeholder="Unknown"
       />
+      {/* Only foods that have a barcode can be checked */}
       {form.barcode && (
         <Button type="button" variant="outline" onClick={checkAllergens}>
           Check allergens
