@@ -4,10 +4,12 @@ import Button from "../components/Button";
 import EntryList from "../components/EntryList";
 import { symptomEntry } from "../format";
 
+// List of every symptom, newest first
 export default function Symptoms() {
   const [entries, setEntries] = useState(null);
   const [error, setError] = useState("");
 
+  // Load all symptoms once when the page opens
   useEffect(() => {
     fetchAll("/symptoms/")
       .then((symptoms) => setEntries(symptoms.map(symptomEntry)))
@@ -20,6 +22,7 @@ export default function Symptoms() {
         <h1 className="font-display text-3xl font-semibold">Symptoms</h1>
         <Button to="/symptoms/new">+ Log symptom</Button>
       </div>
+      {/* Show the error if loading failed, otherwise the list */}
       {error ? (
         <p role="alert">{error}</p>
       ) : (

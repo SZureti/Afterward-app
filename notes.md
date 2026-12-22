@@ -245,7 +245,8 @@ Each refresh token works only once, so simultaneous refreshes share one request.
 ### Pages
 
 - Visitors: `/`, `/login`, `/register`
-- Logged in: `/dashboard`
+- Logged in: `/dashboard`, `/timeline`, `/meals`, `/meals/new`, `/meals/<id>`,
+  `/symptoms`, `/symptoms/new`, `/symptoms/<id>`, `/account`
 - A logged-in user who opens `/login` is sent to the dashboard, and a visitor
   who opens `/dashboard` is sent to login.
 
@@ -276,6 +277,29 @@ calendar and time picker, and only accepts local time written as
   them.
 - `fetchAll` collects every page of a list, because the API sends 20 at a
   time.
+
+### Meals and foods
+
+- A meal is saved first, then foods are added to it from its page, because a
+  food belongs to a meal that already exists on the server.
+- A food can come from a USDA search, an Open Food Facts barcode or be typed in manually. Typing always works, so food can still be added when a lookup
+  fails or does not know the product.
+- Lookup results only fill the form. Nothing is saved until the user presses the
+  save button, so details can be corrected first.
+- Allergens are shown as recorded by Open Food Facts or typed by the user. USDA
+  never sends them. "Unknown" means nothing was recorded, not that the food is safe.
+
+### Timeline and account
+
+- The timeline loads meals and symptoms with two requests at once
+  (`Promise.all`), mixes them and sorts them newest first. The filter buttons
+  only hide entries, so they do not make another request.
+- The timeline does not claim a food caused a symptom. It only shows what was
+  logged and when.
+- Changing the password signs out every session on the server, so the page
+  clears the tokens and sends the user to the login page.
+- Deleting the account requires the user to type their email first. The button
+  stays disabled until it matches.
 
 ## Frontend App Flow:
 
@@ -316,6 +340,19 @@ calendar and time picker, and only accepts local time written as
     edits that one. It keeps the typed values in `form`, loads the saved symptom
     when editing, and saves with POST (new) or PATCH (edit). The Delete button
     only appears when editing.
+- `MealFields.jsx`: only the input fields for a meal (name, eaten at, notes).
+  No saving, like `SymptomFields`.
+- `Meals.jsx`: the meals list page. It loads every meal, converts each with
+  `mealEntry` and hands them to `EntryList`.
+- `MealNew.jsx`: logs a new meal, then goes to that meal's page to add foods.
+- `MealDetail.jsx`: one meal. It edits or deletes the meal, and lists, adds,
+  edits and removes its foods.
+- `ItemForm.jsx`: the fields for a manually logged food item (name, brand, portion, ingredients, allergens, barcode). Used for both adding and editing.
+- `FoodPicker.jsx`: the search box and barcode box above the food form. It calls
+  `/foods/` and `/products/<barcode>/` and fills the form with the result data.
+- `Timeline.jsx`: every meal and symptom on one list, with All, Meals and
+  Symptoms filters.
+- `Account.jsx`: three forms: profile, password and delete account.
 - `AppHeader.jsx`: the menu shown on signed-in pages, and the log out button.
 
 ## Deployment
