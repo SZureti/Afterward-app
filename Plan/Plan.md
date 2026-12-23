@@ -205,7 +205,7 @@ I'll update as I build.
 - [x] Integrate the React frontend with the API
 - [x] Sign up, log in, log out, stay logged in
 - [x] Meals, symptoms, timeline, dashboard and account pages
-- [x] Continuous integration pipeline (runs the tests automatically)
+- [ ] Continuous integration pipeline (runs the tests automatically)
 
 ### Claude Code
 

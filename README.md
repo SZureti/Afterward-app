@@ -1,6 +1,6 @@
 # Afterward
 
-![Brand Board](docs/brand-board.png)
+![Brand Board](docs/afterward-home.png)
 
 Afterward is a private food and symptom journal. Users can record what they ate and how they felt, then look back at their own history in one timeline.
 
@@ -38,9 +38,9 @@ Not built in this version (see the [build checklist](Plan/Plan.md)): CSV export,
 
 Both APIs are called from Django with `requests`, never from the browser, so no key reaches the frontend. Responses are cached in Redis.
 
-| API                                                                          | What it does in Afterward                                                                                         | Endpoint in this app           | Cache                   |
-| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------ | ----------------------- |
-| [USDA FoodData Central](https://fdc.nal.usda.gov/api-guide)                  | Searches foods by name. The result prefills an editable food form (name, brand, portion, ingredients)             | `GET /api/foods/?q=...`        | 24 hours                |
+| API                                                                          | What it does in Afterward                                                                                          | Endpoint in this app           | Cache                   |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------ | ----------------------- |
+| [USDA FoodData Central](https://fdc.nal.usda.gov/api-guide)                  | Searches foods by name. The result prefills an editable food form (name, brand, portion, ingredients)              | `GET /api/foods/?q=...`        | 24 hours                |
 | [Open Food Facts](https://openfoodfacts.github.io/openfoodfacts-server/api/) | Looks up a packaged food by barcode. Returns name, brand, ingredients and the allergens listed by the product page | `GET /api/products/<barcode>/` | 7 days (misses: 1 hour) |
 
 Lookup results are copied into the meal item as a snapshot that the user can correct. If an API is down, the app shows a message and manual entry still works. Allergen data comes from Open Food Facts and may be incomplete, so the app labels it as listed by the source and never calls a food safe or unsafe.
@@ -100,19 +100,20 @@ docker compose run --rm backend python manage.py test
 
 `.env.example` lists every variable with no real values. The real `.env` is ignored by git.
 
-| Variable                                                            | Purpose                                                           |
-| ------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `SECRET_KEY`                                                        | Django secret key                                                 |
-| `DEBUG`                                                             | `False` in production                                             |
-| `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`     | Hosts and origins Django accepts                                  |
-| `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS`                        | HTTPS settings (turned on in production)                          |
-| `FIELD_ENCRYPTION_KEYS`                                             | Keys that encrypt private notes in the database                   |
-| `LOG_LEVEL`                                                         | Logging level                                                     |
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DATABASE_URL` | PostgreSQL settings                                               |
-| `REDIS_URL`                                                         | Redis connection                                                  |
-| `USDA_API_KEY`                                                      | USDA FoodData Central key (server only)                           |
-| `OPEN_FOOD_FACTS_URL`                                               | Open Food Facts base URL                                          |
-| `DOMAIN`, `CERTBOT_EMAIL`                                           | Production domain and the email for the Certbot HTTPS certificate |
+| Variable                                                                                                                            | Purpose                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `SECRET_KEY`                                                                                                                        | Django secret key                                                  |
+| `DEBUG`                                                                                                                             | `False` in production                                              |
+| `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`, `CORS_ALLOWED_ORIGINS`                                                                     | Hosts and origins Django accepts                                   |
+| `SECURE_SSL_REDIRECT`, `SECURE_HSTS_SECONDS`                                                                                        | HTTPS settings (turned on in production)                           |
+| `FIELD_ENCRYPTION_KEYS`                                                                                                             | Keys that encrypt private notes in the database                    |
+| `LOG_LEVEL`                                                                                                                         | Logging level                                                      |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `DATABASE_URL`                                                                 | PostgreSQL settings                                                |
+| `REDIS_URL`                                                                                                                         | Redis connection                                                   |
+| `USDA_API_KEY`                                                                                                                      | USDA FoodData Central key (server only)                            |
+| `OPEN_FOOD_FACTS_URL`                                                                                                               | Open Food Facts base URL                                           |
+| `USDA_API_URL`, `FOOD_LOOKUP_RATE`, `AUTH_RATE`, `FOOD_SEARCH_CACHE_SECONDS`, `PRODUCT_CACHE_SECONDS`, `PRODUCT_MISS_CACHE_SECONDS` | Optional. API URL, rate limits and cache times, with safe defaults |
+| `DOMAIN`, `CERTBOT_EMAIL`                                                                                                           | Production domain and the email for the Certbot HTTPS certificate  |
 
 ## API overview
 
@@ -152,15 +153,15 @@ docker compose -f docker-compose.prod.yml up -d --build
 
 Project-level Claude Code configuration is committed so it can be reviewed:
 
-| Item         | File                                       | Purpose                                                                                                        |
-| ------------ | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Instructions | `CLAUDE.md`                                | Project rules: no changes without approval, no git actions, no secrets, privacy rules for health data          |
-| Skill        | `.claude/skills/privacy-review/SKILL.md`   | `/privacy-review` checks changes against the app's privacy rules (ownership, no causal claims, deletes)        |
-| Skill        | `.claude/skills/afterward-design/SKILL.md` | `/afterward-design` guides frontend design in the brand style                                                  |
-| Agent        | `.claude/agents/ownership-reviewer.md`     | Read-only agent that looks for ways one user could reach another user's data                                   |
-| Agent        | `.claude/agents/qa-reviewer.md`            | Runs tests, audits and browser checks and reports bugs, layout and security issues without editing files       |
-| MCP server   | `.mcp.json`                                | Playwright, used to check pages in a real browser at phone, tablet and desktop widths                          |
-| Permissions  | `.claude/settings.json`                    | Blocks Claude Code from reading `.env`                                                                         |
+| Item         | File                                       | Purpose                                                                                                  |
+| ------------ | ------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| Instructions | `CLAUDE.md`                                | Project rules: no changes without approval, no git actions, no secrets, privacy rules for health data    |
+| Skill        | `.claude/skills/privacy-review/SKILL.md`   | `/privacy-review` checks changes against the app's privacy rules (ownership, no causal claims, deletes)  |
+| Skill        | `.claude/skills/afterward-design/SKILL.md` | `/afterward-design` guides frontend design in the brand style                                            |
+| Agent        | `.claude/agents/ownership-reviewer.md`     | Read-only agent that looks for ways one user could reach another user's data                             |
+| Agent        | `.claude/agents/qa-reviewer.md`            | Runs tests, audits and browser checks and reports bugs, layout and security issues without editing files |
+| MCP server   | `.mcp.json`                                | Playwright, used to check pages in a real browser at phone, tablet and desktop widths                    |
+| Permissions  | `.claude/settings.json`                    | Blocks Claude Code from reading `.env`                                                                   |
 
 Run `claude` in the project folder to use them.
 
