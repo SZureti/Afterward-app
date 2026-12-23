@@ -16,13 +16,13 @@ export default function TextInput({ label, type = "text", ...props }) {
         <input
           id={id}
           type={isPassword && visible ? "text" : type}
-          className="w-full rounded border bg-surface p-2"
+          className="min-h-11 w-full rounded border bg-surface p-2"
           {...props}
         />
         {isPassword && (
           <button
             type="button"
-            className="underline"
+            className="min-h-11 min-w-11 underline"
             onClick={() => setVisible(!visible)}
           >
             {visible ? "Hide" : "Show"}

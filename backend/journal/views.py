@@ -50,6 +50,11 @@ class MealDetailView(OwnMeals, generics.RetrieveUpdateDestroyAPIView):
 
 # ------ Foods inside a meal ------
 class MealItemListView(OwnMealItems, generics.ListCreateAPIView):
+    # Check the owner before the data, so another user's meal is always 404
+    def create(self, request, *args, **kwargs):
+        self.get_meal()
+        return super().create(request, *args, **kwargs)
+
     def perform_create(self, serializer):
         serializer.save(meal=self.get_meal())
 

@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import api, { errorMessage } from "../api";
 import Button from "../components/Button";
 import SymptomFields from "../components/SymptomFields";
-import { toLocalInput } from "../format";
+import { formatTime, symptomName, toLocalInput } from "../format";
 
 // Starting values for a new symptom. Inputs hold text, so severity is a string
 const empty = {
@@ -27,12 +27,18 @@ export default function SymptomForm() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  // Name of the symptom as saved, used in the delete prompt
+  const [savedLabel, setSavedLabel] = useState("");
+
   // Editing: load the saved symptom and fill out/edit the form
   useEffect(() => {
     if (!id) return;
     api
       .get(`/symptoms/${id}/`)
-      .then(({ data }) =>
+      .then(({ data }) => {
+        setSavedLabel(
+          `${symptomName(data)} from ${formatTime(data.started_at)}`,
+        );
         setForm({
           symptom_type: data.symptom_type,
           custom_type: data.custom_type,
@@ -42,8 +48,8 @@ export default function SymptomForm() {
           // An empty input shows "" instead of null
           duration_minutes: data.duration_minutes ?? "",
           notes: data.notes,
-        }),
-      )
+        });
+      })
       .catch(() => setError("That symptom couldn't be found."));
   }, [id]);
   // One handler for every field. The input's name is the form key
@@ -74,7 +80,7 @@ export default function SymptomForm() {
   }
 
   async function handleDelete() {
-    if (!window.confirm("Delete this symptom entry and its notes?")) return;
+    if (!window.confirm(`Delete "${savedLabel}" and its notes?`)) return;
     try {
       await api.delete(`/symptoms/${id}/`);
       navigate("/symptoms");

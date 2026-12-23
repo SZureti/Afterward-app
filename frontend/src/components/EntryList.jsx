@@ -10,8 +10,11 @@ export default function EntryList({ entries, empty }) {
     <ul className="space-y-2">
       {entries.map((entry) => (
         <li key={entry.id}>
-          <Link to={entry.to} className="card flex justify-between gap-4">
-            <span>
+          <Link
+            to={entry.to}
+            className="card flex flex-wrap justify-between gap-x-4 gap-y-1"
+          >
+            <span className="min-w-0 wrap-anywhere">
               <span className="block font-medium">{entry.title}</span>
               <span className="text-sm">
                 {entry.kind} · {entry.detail}

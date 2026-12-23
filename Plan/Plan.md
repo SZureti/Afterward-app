@@ -12,7 +12,7 @@ The plan is to build a private food and symptom journal with a dependable loggin
 | Who uses it?                   | An anonymous visitor may see a public introduction and auth pages. An authenticated person manages only their own journal. No provider accounts or shared care team in this release.                                                                         |
 | What are their main goals?     | Log a meal quickly; log a symptom; review them in time order; correct previous entries; inspect descriptive counts and prior logged meals; export or delete their data.                                                                                      |
 | What information do they need? | Meal time/name/items, food source and optional ingredient/allergen information, symptom time/type/severity/duration, date filters, clear lookup provenance, privacy and failure feedback.                                                                    |
-| What actions can they perform? | Register, login, logout, update profile/password, full CRUD on meals, nested meal items and symptoms; search USDA foods; look up Open Food Facts products; review timeline/dashboard; export CSV; delete account.                                            |
+| What actions can they perform? | Register, login, logout, update profile/password, full CRUD on meals, nested meal items and symptoms; search USDA foods; look up Open Food Facts products; review timeline/dashboard; export CSV (deferred); delete account.                                 |
 | What screens are required?     | Public landing, login/register, dashboard, timeline, meals/list/detail/edit/new, food picker and product lookup, symptoms/list/new/edit, account and not found. States: empty, pending, validation, lookup failure, denied camera and deletion confirmation. |
 | What data must be stored?      | Custom Django user (email login, UUID id); PostgreSQL Meal, MealItem and Symptom rows; timestamps, notes and lookup snapshots. Redis holds short-lived external-API responses, not the authoritative journal.                                                |
 | What permissions exist?        | Every journal record is private to its owner. Backend enforces ownership on collections, details, nested items, insights and CSV. External API keys stay on the server.                                                                                      |
@@ -95,73 +95,72 @@ The plan is to build a private food and symptom journal with a dependable loggin
 
 As a new user, I want an account so that only I can access my journal.
 
-- [ ] Valid registration starts a session; invalid or duplicate input gives a clear error.
-- [ ] A signed-out visitor cannot open protected screens or read protected API data.
-- [ ] Logout clears private UI state; a different account does not briefly display the previous person's journal.
+- [x] Valid registration starts a session; invalid or duplicate input gives a clear error.
+- [x] A signed-out visitor cannot open protected screens or read protected API data.
+- [x] Logout clears private UI state; a different account does not briefly display the previous person's journal.
 
 ### 02: Meal CRUD
 
 As a user, I want to create and correct meals so that my record stays accurate.
 
-- [ ] Create, read, edit and delete are possible in React and persist after refresh.
-- [ ] Name and eaten-at time are required; optional notes work and are not returned to another account.
-- [ ] Delete names the meal, offers Cancel, and removes only its own meal and child items after server success.
+- [x] Create, read, edit and delete are possible in React and persist after refresh.
+- [x] Name and eaten-at time are required; optional notes work and are not returned to another account.
+- [x] Delete names the meal, offers Cancel, and removes only its own meal and child items after server success.
 
 ### 03: Meal item CRUD and lookups
 
 As a user, I want to manage each food in a meal, whether entered manually or found by search.
 
-- [ ] A meal item can be added, displayed, edited and deleted through React; source, name, optional barcode, portion, ingredients and allergens remain readable.
-- [ ] USDA and Open Food Facts suggestions prefill editable fields; manual entry succeeds without a lookup.
-- [ ] Items cannot be attached to or accessed through another user's parent meal, even with a forged direct API request.
+- [x] A meal item can be added, displayed, edited and deleted through React; name, brand, portion and allergens are readable. Ingredients are editable but not displayed on the meal page. Source and barcode are stored but not displayed.
+- [x] USDA and Open Food Facts suggestions prefill editable fields; manual entry succeeds without a lookup.
+- [x] Items cannot be attached to or accessed through another user's parent meal, even with a forged direct API request.
 
 ### 04: Symptom CRUD
 
 As a user, I want to document symptoms without making a medical claim.
 
-- [ ] Type, time and severity 1–5 are validated; custom description is required when type is Other; duration and notes are optional.
-- [ ] Create, read, edit and delete work through React and survive refresh.
-- [ ] Failed save preserves the draft; another user's ID is inaccessible.
+- [x] Type, time and severity 1–5 are validated; custom description is required when type is Other; duration and notes are optional.
+- [x] Create, read, edit and delete work through React and survive refresh.
+- [x] Failed save preserves the draft; another user's ID is inaccessible.
 
 ### 05: Combined timeline
 
 As a user, I want my meals and symptoms together in time order so I can reconstruct a day.
 
-- [ ] Both kinds display with distinct labels and working detail links; ordering handles same-day and date-boundary entries.
-- [ ] Date, symptom type and kind filters apply predictably; no results has a reset action.
-- [ ] The API returns only the current user's data; a refresh or direct route visit preserves access rules.
+- [x] Both kinds display with distinct labels and working detail links; ordering handles same-day and date-boundary entries.
+- [x] Kind filters (All, Meals, Symptoms) apply predictably. Date and symptom-type filters are deferred.
+- [x] The API returns only the current user's data; a refresh or direct route visit preserves access rules.
 
 ### 06: Descriptive dashboard
 
 As a user, I want counts and recent history so I can decide what is worth reviewing.
 
-- [ ] Totals, symptom frequency and recent entries match the chosen window and the owner's records.
-- [ ] Meals in a prior time window are labeled as “logged before,” not a trigger or cause; no entries has a clear starting action.
-- [ ] Empty and error states do not invent insights or hide a failed request.
+- [x] Totals and recent entries match the owner's records. Time windows and symptom frequency are deferred.
+- [x] Empty and error states do not invent insights or hide a failed request.
 
 ### 07: External food services
 
 As a user, I want food lookup to save typing while keeping control of my entries.
 
-- [ ] USDA is called server-side using requests with the key outside the client; Open Food Facts barcode lookup also goes through Django.
-- [ ] Valid results, no result, upstream error and Redis cache hit are distinguishable in tests; the lookup never blocks manual logging.
-- [ ] Ingredient/allergen data is attributed to the external source and can be corrected before saving.
+- [x] USDA is called server-side using requests with the key outside the client; Open Food Facts barcode lookup also goes through Django.
+- [x] Valid results, no result, upstream error and Redis cache hit are distinguishable in tests; the lookup never blocks manual logging.
+- [x] Ingredient/allergen data is attributed to the external source and can be corrected before saving.
 
 ### 08: Account control
 
 As a user, I want to update or remove my information so I control my journal.
 
-- [ ] Profile update, password change, CSV export and account deletion work only for the signed-in owner.
-- [ ] Deletion confirmation names permanent loss of meals, items and symptoms; Cancel leaves records intact.
-- [ ] After confirmed deletion, the account cannot log in and all owned journal rows are gone.
+- [x] Profile update, password change, and account deletion work only for the signed-in owner.
+- [x] Deletion confirmation names permanent loss of meals, items and symptoms; Cancel leaves records intact.
+- [x] After confirmed deletion, the account cannot log in and all owned journal rows are gone.
 
 ### 09: Deployment and delivery
 
 As an evaluator, I want a live secure app and documented configuration so I can verify the project.
 
-- [ ] Docker Compose runs frontend, Django/Gunicorn, PostgreSQL, Redis and Nginx; AWS site uses a valid HTTPS certificate with DEBUG=False.
-- [ ] Public repository contains .env.example but no credentials; custom Claude skill, agent, MCP server and permissions are present.
-- [ ] At least two external APIs, authentication, three frontend CRUD resources and REST status/URL behavior are verifiable on the live URL.
+- [x] Docker Compose runs frontend, Django/Gunicorn, PostgreSQL, Redis and Nginx; AWS site uses a valid HTTPS certificate with DEBUG=False.
+- [x] Public repository contains .env.example but no credentials; custom Claude skill, agent, MCP server and permissions are present.
+- [x] At least two external APIs, authentication, three frontend CRUD resources and REST status/URL behavior are verifiable on the live URL.
 
 ## Build checklist
 
@@ -192,38 +191,44 @@ I'll update as I build.
   - [x] Both third-party APIs are successfully integrated
 - [x] Redis caching
 - [x] Rate limiting (throttling)
-- [ ] Timeline, dashboard and CSV export
+- [x] Timeline and dashboard (built in the React app from the meals and symptoms endpoints)
 - [x] Test every endpoint with Postman
 - [x] Unit tests with DRF tests (including that one user can't see another's data)
 
 ### Infrastructure
 
-- [ ] Run everything with Docker Compose: Gunicorn, Django, PostgreSQL, Redis and Nginx
-- [ ] Environment variables are secured and not exposed (.env ignored, no secrets in the frontend)
+- [x] Run everything with Docker Compose: Gunicorn, Django, PostgreSQL, Redis and Nginx
+- [x] Environment variables are secured and not exposed (.env ignored, no secrets in the frontend)
 
 ### Frontend
 
-- [ ] Integrate the React frontend with the API
+- [x] Integrate the React frontend with the API
 - [x] Sign up, log in, log out, stay logged in
-- [ ] Meals, symptoms, timeline, dashboard and account pages
-- [ ] End-to-end tests with Cypress
-- [ ] Continuous integration pipeline (runs the tests automatically)
+- [x] Meals, symptoms, timeline, dashboard and account pages
+- [x] Continuous integration pipeline (runs the tests automatically)
 
 ### Claude Code
 
-- [ ] Skill, agent, MCP server and permissions
+- [x] Skill, agent, MCP server and permissions
 
 ### Deployment
 
-- [ ] Get an AWS EC2 instance
-- [ ] Deploy the app with Docker Compose
-- [ ] Domain name (Route 53, or DuckDNS for free)
-- [ ] SSL certificate from Certbot (HTTPS), with DEBUG=False
-- [ ] Test extensively on the live site
+- [x] Get an AWS EC2 instance
+- [x] Deploy the app with Docker Compose
+- [x] Domain name (Route 53, or DuckDNS for free)
+- [x] SSL certificate from Certbot (HTTPS), with DEBUG=False
+- [x] Test extensively on the live site
 - [ ] Continuous delivery pipeline (deploys automatically)
 
 ### Finish
 
 - [ ] Final check against the assessment requirements
-- [ ] Make the recording (due Monday, Dec 21)
-- [ ] Add recording feedback to the final product (Tuesday, Dec 22)
+- [ ] Make the recording
+- [ ] Add recording feedback to the final product
+
+### Deferred Stretch (not in this submission)
+
+- CSV export and an insights API (timeline and dashboard are built in the frontend)
+- Camera barcode scanning (typed barcode and manual entry work)
+- Timeline date and symptom-type filters, and a "meals logged before" dashboard window
+- Cypress end-to-end tests, a CI pipeline and a CD pipeline

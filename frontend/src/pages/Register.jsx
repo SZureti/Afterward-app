@@ -33,49 +33,56 @@ export default function Register() {
   }
 
   return (
-    <main className="mx-auto max-w-sm p-6">
-      <h1 className="mb-6 text-3xl font-bold">Create account</h1>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <TextInput
-          label="First name"
-          name="first_name"
-          value={form.first_name}
-          onChange={handleChange}
-        />
-        <TextInput
-          label="Email"
-          type="email"
-          name="email"
-          value={form.email}
-          onChange={handleChange}
-          required
-        />
-        <TextInput
-          label="Password"
-          type="password"
-          name="password"
-          value={form.password}
-          onChange={handleChange}
-          required
-        />
-        {error && (
-          <p role="alert" className="text-red-700">
-            {error}
-          </p>
-        )}
-        <button
-          disabled={saving}
-          className="w-full rounded bg-accent p-2 text-white disabled:opacity-50"
-        >
-          {saving ? "Creating..." : "Create account"}
-        </button>
-      </form>
-      <p className="mt-4">
-        Have an account?{" "}
-        <Link to="/login" className="underline">
-          Sign in
-        </Link>
-      </p>
-    </main>
+    <div className="auth-page flex items-center justify-center p-6">
+      <main className="card w-full max-w-sm">
+        <h1 className="mb-6 font-display text-3xl font-semibold">
+          Create account
+        </h1>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <TextInput
+            label="First name"
+            name="first_name"
+            value={form.first_name}
+            onChange={handleChange}
+          />
+          <TextInput
+            label="Email"
+            type="email"
+            name="email"
+            value={form.email}
+            onChange={handleChange}
+            required
+          />
+          <TextInput
+            label="Password"
+            type="password"
+            name="password"
+            value={form.password}
+            onChange={handleChange}
+            required
+          />
+          {error && (
+            <p role="alert" className="text-red-700">
+              {error}
+            </p>
+          )}
+          <button
+            disabled={saving}
+            className="min-h-11 w-full rounded bg-accent p-2 text-white disabled:opacity-50"
+          >
+            {saving ? "Creating..." : "Create account"}
+          </button>
+        </form>
+        <p className="mt-4">
+          Have an account?{" "}
+          <Link
+            to="/login"
+            className="inline-flex min-h-11 min-w-11 items-center underline"
+          >
+            Sign in
+          </Link>
+        </p>
+      </main>
+    </div>
   );
 }

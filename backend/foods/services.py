@@ -48,15 +48,15 @@ def search_usda(query):
 def from_usda(food):
     """Rename USDA's fields to match MealItem, cut to its length limits."""
     size = food.get("servingSize")
-    unit = food.get("servingSizeUnit", "")
+    unit = food.get("servingSizeUnit") or ""
     return {
-        "food_name": food.get("description", "")[:200],
+        "food_name": (food.get("description") or "")[:200],
         "brand": (food.get("brandName") or food.get("brandOwner") or "")[:120],
         "source": "usda",
         "source_id": str(food.get("fdcId", ""))[:64],
         "barcode": (food.get("gtinUpc") or "")[:32] or None,
         "portion": f"{size} {unit}".strip()[:60] if size else "",
-        "ingredients": food.get("ingredients", ""),
+        "ingredients": food.get("ingredients") or "",
         # USDA doesn't list allergens
         "allergens": [],
     }
@@ -87,13 +87,15 @@ def look_up_barcode(barcode):
 
 def from_open_food_facts(barcode, product):
     return {
-        "food_name": product.get("product_name", "")[:200],
-        "brand": product.get("brands", "")[:120],
+        "food_name": (product.get("product_name") or "")[:200],
+        "brand": (product.get("brands") or "")[:120],
         "source": "off",
         "source_id": barcode,
         "barcode": barcode,
-        "portion": product.get("serving_size", "")[:60],
-        "ingredients": product.get("ingredients_text", ""),
+        "portion": (product.get("serving_size") or "")[:60],
+        "ingredients": (product.get("ingredients_text") or ""),
         # "en:milk" becomes "milk"
-        "allergens": [tag.split(":")[-1] for tag in product.get("allergens_tags", [])],
+        "allergens": [
+            tag.split(":")[-1] for tag in product.get("allergens_tags") or []
+        ],
     }
