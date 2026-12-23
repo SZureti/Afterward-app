@@ -26,7 +26,7 @@ const points = [
 // Public landing page
 export default function Home() {
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <div className="bg-forest text-surface">
         <PublicHeader />
         <section className="mx-auto grid max-w-6xl gap-12 px-6 py-16 md:grid-cols-2 md:items-center">
@@ -75,7 +75,7 @@ export default function Home() {
         </section>
       </div>
 
-      <div className="bg-paper">
+      <div className="bg-paper home-light flex-1">
         <section className="mx-auto grid max-w-6xl gap-8 px-6 py-16 md:grid-cols-3">
           {points.map((point) => (
             <div key={point.title}>
@@ -91,6 +91,6 @@ export default function Home() {
           It does not offer medical advice.
         </footer>
       </div>
-    </>
+    </div>
   );
 }

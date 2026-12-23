@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 const styles = {
   solid: "bg-accent text-white",
   outline: "border border-current",
-  light: "bg-surface text-accent",
+  light: "paper text-accent shadow-sm",
 };
 
 // One button for the whole site. With "to" it is a link, otherwise a button.
@@ -14,7 +14,7 @@ export default function Button({
   className = "",
   ...props
 }) {
-  const classes = `inline-block rounded-lg px-5 py-2.5 text-center font-medium disabled:opacity-50 ${styles[variant]} ${className}`;
+  const classes = `inline-flex min-h-11 items-center justify-center rounded-lg px-5 py-2.5 text-center font-medium disabled:opacity-50 ${styles[variant]} ${className}`;
   if (to) return <Link to={to} className={classes} {...props} />;
   return <button className={classes} {...props} />;
 }

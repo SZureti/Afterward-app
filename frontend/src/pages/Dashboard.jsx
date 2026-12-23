@@ -12,8 +12,9 @@ function greeting() {
 
 export default function Dashboard() {
   const [user, setUser] = useState(null);
-  const [meals, setMeals] = useState({ count: 0, results: [] });
-  const [symptoms, setSymptoms] = useState({ count: 0, results: [] });
+  // null means not loaded, so a zero is only shown when it is real
+  const [meals, setMeals] = useState(null);
+  const [symptoms, setSymptoms] = useState(null);
   const [error, setError] = useState("");
 
   // Load the account and both lists once, when the page opens
@@ -33,14 +34,14 @@ export default function Dashboard() {
 
   // Newest five entries from both lists, mixed together
   const recent = [
-    ...meals.results.map((m) => ({
+    ...(meals?.results ?? []).map((m) => ({
       id: m.id,
       kind: "Meal",
       title: m.name,
       detail: "",
       when: m.eaten_at,
     })),
-    ...symptoms.results.map((s) => ({
+    ...(symptoms?.results ?? []).map((s) => ({
       id: s.id,
       kind: "Symptom",
       title: (s.custom_type || s.symptom_type).replace("_", " "),
@@ -63,7 +64,9 @@ export default function Dashboard() {
           <p>Your private journal at a glance.</p>
         </div>
         <div className="flex gap-3">
-          <Button to="/meals/new">+ Log meal</Button>
+          <Button to="/meals/new" variant="light">
+            + Log meal
+          </Button>
           <Button to="/symptoms/new" variant="outline">
             + Log symptom
           </Button>
@@ -71,47 +74,60 @@ export default function Dashboard() {
       </div>
 
       {error && (
-        <p role="alert" className="text-red-700">
-          {error}
-        </p>
+        <div className="card">
+          <p role="alert" className="text-red-700">
+            {error}
+          </p>
+        </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-xl bg-surface p-5 shadow">
-          <p className="font-medium">Meals logged</p>
-          <p className="text-3xl font-semibold">{meals.count}</p>
-        </div>
-        <div className="rounded-xl bg-surface p-5 shadow">
-          <p className="font-medium">Symptom episodes</p>
-          <p className="text-3xl font-semibold">{symptoms.count}</p>
-        </div>
-      </div>
+      {!error && !meals && <p>Loading…</p>}
 
-      <section className="rounded-xl bg-surface p-5 shadow">
-        <h2 className="font-display text-xl font-semibold">Recent entries</h2>
-        {recent.length === 0 ? (
-          <p className="mt-3">
-            Nothing logged yet. Start with a meal or a symptom.
-          </p>
-        ) : (
-          <ul className="mt-3 space-y-2">
-            {recent.map((entry) => (
-              <li key={entry.id} className="flex justify-between">
-                <span className="capitalize">
-                  {entry.title}
-                  {entry.detail}
-                </span>
-                <span className="text-sm">
-                  {new Date(entry.when).toLocaleString([], {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {meals && symptoms && (
+        <>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="card">
+              <p className="font-medium">Meals logged</p>
+              <p className="text-3xl font-semibold">{meals.count}</p>
+            </div>
+            <div className="card">
+              <p className="font-medium">Symptom episodes</p>
+              <p className="text-3xl font-semibold">{symptoms.count}</p>
+            </div>
+          </div>
+
+          <section className="card">
+            <h2 className="font-display text-xl font-semibold">
+              Recent entries
+            </h2>
+            {recent.length === 0 ? (
+              <p className="mt-3">
+                Nothing logged yet. Start with a meal or a symptom.
+              </p>
+            ) : (
+              <ul className="mt-3 space-y-2">
+                {recent.map((entry) => (
+                  <li
+                    key={entry.id}
+                    className="flex flex-wrap justify-between gap-x-4"
+                  >
+                    <span className="min-w-0 wrap-anywhere capitalize">
+                      {entry.title}
+                      {entry.detail}
+                    </span>
+                    <span className="text-sm">
+                      {new Date(entry.when).toLocaleString([], {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }

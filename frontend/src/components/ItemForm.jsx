@@ -45,8 +45,19 @@ export default function ItemForm({ item, onSave, onCancel }) {
       const res = await api.get(`/products/${form.barcode}/`);
       const found = res.data.allergens;
       if (found.length) {
-        setForm({ ...form, allergens: found.join(", ") });
-        setMessage("Listed by Open Food Facts. Check the package too.");
+        // Keep what was typed and add anything new from Open Food Facts
+        setForm((old) => {
+          const typed = old.allergens
+            .split(",")
+            .map((word) => word.trim())
+            .filter(Boolean);
+          const have = typed.map((word) => word.toLowerCase());
+          const added = found.filter((a) => !have.includes(a.toLowerCase()));
+          return { ...old, allergens: [...typed, ...added].join(", ") };
+        });
+        setMessage(
+          "Added from Open Food Facts to what you entered. Check the package too.",
+        );
       } else {
         setMessage(
           "None listed at this time. But of course, that does not mean there are none.",

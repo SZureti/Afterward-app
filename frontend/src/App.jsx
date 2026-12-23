@@ -8,6 +8,7 @@ import Login from "./pages/Login";
 import MealDetail from "./pages/MealDetail";
 import MealNew from "./pages/MealNew";
 import Meals from "./pages/Meals";
+import NotFound from "./pages/NotFound";
 import Register from "./pages/Register";
 import SymptomForm from "./pages/SymptomForm";
 import Symptoms from "./pages/Symptoms";
@@ -44,8 +45,8 @@ export default function App() {
           <Route path="/symptoms/:id" element={<SymptomForm />} />
         </Route>
       </Route>
-      {/* Any other address goes home */}
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* Any other address shows the not found page */}
+      <Route path="*" element={<NotFound />} />
     </Routes>
   );
 }

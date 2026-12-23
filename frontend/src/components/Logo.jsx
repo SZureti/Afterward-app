@@ -4,7 +4,7 @@ import logo from "../assets/logo.png";
 // Invert the logo for dark backgrounds
 export default function Logo({ to = "/", light = false }) {
   return (
-    <Link to={to} className="flex items-center gap-2">
+    <Link to={to} className="flex min-h-11 items-center gap-2">
       {/* Empty alt: the brand name is already next to it */}
       <img
         src={logo}
