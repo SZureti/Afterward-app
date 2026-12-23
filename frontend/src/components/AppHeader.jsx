@@ -21,19 +21,21 @@ export default function AppHeader() {
 
   return (
     <header className="border-b border-ink/10 bg-surface">
-      <div className="mx-auto flex max-w-6xl items-center justify-between p-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 p-4">
         <Logo to="/dashboard" />
-        <nav className="flex items-center gap-6">
+        <nav className="flex flex-wrap items-center gap-x-5 gap-y-1">
           {links.map((link) => (
             <NavLink
               key={link.to}
               to={link.to}
-              className={({ isActive }) => (isActive ? "font-semibold" : "")}
+              className={({ isActive }) =>
+                `inline-flex min-h-11 items-center ${isActive ? "font-semibold" : ""}`
+              }
             >
               {link.label}
             </NavLink>
           ))}
-          <button onClick={handleLogout} className="underline">
+          <button onClick={handleLogout} className="min-h-11 underline">
             Log out
           </button>
         </nav>

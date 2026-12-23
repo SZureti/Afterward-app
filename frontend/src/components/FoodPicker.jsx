@@ -87,7 +87,11 @@ export default function FoodPicker({ onSave }) {
         <Button>Look up</Button>
       </form>
 
-      <Button type="button" variant="outline" onClick={() => setDraft({})}>
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() => setDraft(/^\d{8,14}$/.test(barcode) ? { barcode } : {})}
+      >
         Enter by hand
       </Button>
 
@@ -98,7 +102,7 @@ export default function FoodPicker({ onSave }) {
           <li key={food.source_id}>
             <button
               type="button"
-              className="text-left underline"
+              className="min-h-11 text-left underline"
               onClick={() => setDraft(food)}
             >
               {food.food_name}

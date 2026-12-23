@@ -1,8 +1,7 @@
 """API tests: CRUD works, and nobody can reach another user's journal."""
 
-from rest_framework.test import APITestCase
-
 from accounts.models import User
+from rest_framework.test import APITestCase
 
 from .models import Meal, Symptom
 
@@ -97,6 +96,30 @@ class JournalApiTests(APITestCase):
         ).data
         url = f"/api/meals/{mine['id']}/items/{self.item['id']}/"
         self.assertEqual(self.client.get(url).status_code, 404)
+
+    # Invalid food: 400 on your own meal, but still 404 on another user's meal
+    def test_invalid_food_on_another_users_meal_gets_404(self):
+        res = self.client.post(self.items_url, {}, format="json")
+        self.assertEqual(res.status_code, 400)
+        self.client.force_authenticate(self.other)
+        res = self.client.post(self.items_url, {}, format="json")
+        self.assertEqual(res.status_code, 404)
+
+    # A user can't edit or delete another user's food through their own meal -> 404
+    def test_other_user_cannot_change_borrowed_item(self):
+        self.client.force_authenticate(self.other)
+        mine = self.client.post(
+            "/api/meals/", {"name": "Mine", "eaten_at": WHEN}, format="json"
+        ).data
+        url = f"/api/meals/{mine['id']}/items/{self.item['id']}/"
+        res = self.client.patch(url, {"food_name": "Changed"}, format="json")
+        self.assertEqual(res.status_code, 404)
+        self.assertEqual(self.client.delete(url).status_code, 404)
+        # The owner's food is still there and unchanged
+        self.client.force_authenticate(self.owner)
+        res = self.client.get(self.item_url)
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.data["food_name"], "Rice")
 
     # Sending someone else's user id is ignored -> 201
     def test_cannot_create_for_another_user(self):

@@ -35,11 +35,13 @@ export default function SymptomFields({ form, onChange }) {
         />
       )}
       <fieldset>
-        <legend className="font-medium">Severity</legend>
-        <div className="flex items-center gap-4">
-          <span className="text-sm">Mild</span>
+        <legend className="font-medium">Severity (1 is mild, 5 is severe)</legend>
+        <div className="flex items-center gap-2">
           {["1", "2", "3", "4", "5"].map((number) => (
-            <label key={number} className="flex items-center gap-1">
+            <label
+              key={number}
+              className="flex min-h-11 min-w-11 items-center justify-center gap-1"
+            >
               <input
                 type="radio"
                 name="severity"
@@ -51,7 +53,6 @@ export default function SymptomFields({ form, onChange }) {
               {number}
             </label>
           ))}
-          <span className="text-sm">Severe</span>
         </div>
       </fieldset>
       <TextInput

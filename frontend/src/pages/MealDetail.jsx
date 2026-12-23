@@ -44,11 +44,11 @@ export default function MealDetail() {
     event.preventDefault();
     setError("");
     try {
-      await api.patch(`/meals/${id}/`, {
+      const res = await api.patch(`/meals/${id}/`, {
         ...form,
         eaten_at: new Date(form.eaten_at).toISOString(),
       });
-      await load();
+      setMeal(res.data);
       setForm(null);
     } catch (err) {
       setError(errorMessage(err));
@@ -67,23 +67,31 @@ export default function MealDetail() {
     }
   }
 
-  // Foods are saved to the server, then the meal is loaded again
+  // Show the food the server sent back. No second request that could fail
+  // and make a saved food look unsaved
   async function addItem(item) {
-    await api.post(`/meals/${id}/items/`, item);
-    await load();
+    const res = await api.post(`/meals/${id}/items/`, item);
+    setMeal((old) => ({ ...old, items: [...old.items, res.data] }));
   }
 
   async function updateItem(item) {
-    await api.patch(`/meals/${id}/items/${editingItem}/`, item);
-    await load();
+    const res = await api.patch(`/meals/${id}/items/${editingItem}/`, item);
+    setMeal((old) => ({
+      ...old,
+      items: old.items.map((i) => (i.id === res.data.id ? res.data : i)),
+    }));
     setEditingItem(null);
   }
 
   async function removeItem(item) {
     if (!window.confirm(`Remove "${item.food_name}" from this meal?`)) return;
+    setError("");
     try {
       await api.delete(`/meals/${id}/items/${item.id}/`);
-      await load();
+      setMeal((old) => ({
+        ...old,
+        items: old.items.filter((i) => i.id !== item.id),
+      }));
     } catch (err) {
       setError(errorMessage(err));
     }
@@ -120,9 +128,11 @@ export default function MealDetail() {
         </form>
       ) : (
         <div className="card space-y-2">
-          <h1 className="font-display text-3xl font-semibold">{meal.name}</h1>
+          <h1 className="font-display text-3xl font-semibold wrap-anywhere">
+            {meal.name}
+          </h1>
           <p>{formatTime(meal.eaten_at)}</p>
-          {meal.notes && <p>{meal.notes}</p>}
+          {meal.notes && <p className="wrap-anywhere">{meal.notes}</p>}
           <div className="flex gap-3">
             <Button onClick={startEdit}>Edit meal</Button>
             <Button variant="outline" onClick={deleteMeal}>
@@ -144,21 +154,24 @@ export default function MealDetail() {
           />
         ) : (
           <div key={item.id} className="card">
-            <p className="font-medium">{item.food_name}</p>
-            <p className="text-sm">
+            <p className="font-medium wrap-anywhere">{item.food_name}</p>
+            <p className="text-sm wrap-anywhere">
               {[item.brand, item.portion].filter(Boolean).join(" · ")}
             </p>
-            <p className="text-sm">
+            <p className="text-sm wrap-anywhere">
               Allergens: {item.allergens.join(", ") || "unknown"}
             </p>
             <div className="flex gap-4">
               <button
-                className="underline"
+                className="min-h-11 min-w-11 underline"
                 onClick={() => setEditingItem(item.id)}
               >
                 Edit
               </button>
-              <button className="underline" onClick={() => removeItem(item)}>
+              <button
+                className="min-h-11 min-w-11 underline"
+                onClick={() => removeItem(item)}
+              >
                 Remove
               </button>
             </div>

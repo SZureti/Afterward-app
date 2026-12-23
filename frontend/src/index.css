@@ -3,10 +3,12 @@
 @import "@fontsource-variable/inter";
 
 :root {
-  --bg: #f2ece3;
-  --surface: #fffdfa;
+  --bg: #285041;
+  --surface: #faf6ee;
   --ink: #1b241f;
   --accent: #1f4034;
+  --sage: #d3ddd5;
+  --oat: #f2ece3;
 }
 
 /* Let Tailwind classes use the colors */
@@ -25,7 +27,10 @@ body {
 
 /* Dark grainy green for the home page */
 .bg-forest {
+  position: relative;
+  isolation: isolate;
   background: url("./assets/backgrounds/greenBackground.jpg") center / cover;
+  opacity: 0.9;
 }
 
 /* Light grainy paper for the signed-in pages */
@@ -33,9 +38,44 @@ body {
   background: url("./assets/backgrounds/lightBackground.jpg") center / cover;
 }
 
+/* Signed-in pages: green gradient. Text on the gradient is light, and
+   anything on a white panel (cards, header, dashboard boxes) stays dark */
+.app-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  position: relative;
+  isolation: isolate;
+  /* The green tint keeps light text readable on the pale middle */
+  background:
+    linear-gradient(rgb(31 64 52 / 0.5), rgb(31 64 52 / 0.5)),
+    url("./assets/backgrounds/gradientBackground.jpg") center / cover;
+  color: var(--oat);
+}
+
+/* The signed-in header gets the same paper texture */
+.app-page header {
+  background:
+    linear-gradient(rgb(250 246 238 / 0.6), rgb(250 246 238 / 0.6)),
+    url("./assets/backgrounds/lightBackground.jpg") center / cover;
+}
+
+/* The off-white paper look, shared by panels and light buttons */
+.paper {
+  /* Flat color matching the average tone of .card. A textured background
+     scales with the element, so a small button looks lighter than a big card and close to the same color as the other cards */
+  background: #dad7ce;
+}
+
+.app-page .card,
+.app-page .bg-surface {
+  color: var(--ink);
+}
+
 /* A white panel */
 .card {
-  background: var(--surface);
+  background:
+    linear-gradient(rgb(250 246 238 / 0.6), rgb(250 246 238 / 0.6)),
+    url("./assets/backgrounds/lightBackground.jpg") center / cover;
   color: var(--ink);
   border-radius: 0.75rem;
   padding: 1.25rem;
@@ -52,4 +92,45 @@ body {
   background: var(--surface);
   padding: 0.5rem;
   font-weight: normal;
+  /* Tall enough to tap easily on a phone */
+  min-height: 2.75rem;
+}
+
+/* Sign in and register pages: green gradient with a large faint logo */
+.auth-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: url("./assets/backgrounds/gradientBackground.jpg") center / cover;
+}
+
+/* Logo overlay behind the content of every page. It stays in place
+   while scrolling and never blocks clicks */
+.auth-page::before,
+.app-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("./assets/logo-large.png") center / cover no-repeat;
+  opacity: 0.15;
+  pointer-events: none;
+}
+
+/* Home page only: the logo sits on top of the light section, filling it from
+   the top down to the bottom edge. It never blocks clicks */
+.home-light {
+  position: relative;
+}
+
+.home-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: url("./assets/logo-large.png") center bottom / cover no-repeat;
+  opacity: 0.06;
+  pointer-events: none;
 }
